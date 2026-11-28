@@ -1,0 +1,11 @@
+# Taller 13 · Casos sin red
+
+Probados con npm run build y npm run preview, en Chrome, el 27/11/2026.
+
+| Caso | Qué hicimos | Qué se vio | Por qué |
+| ---  | --- | --- | --- |
+| 1 Una sola visita | Borramos todos los datos del sitio, recargamos una vez con red, iniciamos sesión, activamos Sin conexión y recargamos. | Abrió la página con la sesión iniciada, pero en el listado salió: `No se pudieron cargar los eventos. Revise su conexión e intente de nuevo.` | El evento `install` guardó la base (`/`, manifiesto, íconos y `/assets/`), pero en la primera visita el service worker aún no controlaba la página, así que las lecturas de Supabase no pasaron por `fetch` ni quedaron en caché. |
+| 2 Segunda visita | Volvimos a la red, recargamos para que cargaran los eventos, activamos Sin conexión y recargamos. | Abrió la página con la sesión iniciada y cargó el listado completo de eventos (EV-8, EV-3, etc.) sin conexión. | En esta visita `fetch` interceptó las peticiones `GET` a `eventos_pedido` y `clientes`, las guardó en la caché `manabi-v1` y, al fallar la red, devolvió la copia guardada. |
+| 3 El detalle visitado | Con red abrimos el detalle de EV-8, cerramos el detalle, activamos Sin conexión y pulsamos «Ver detalle» en EV-8. | Mostró el detalle completo del evento (`Evento: EV-8`, cliente Estefanía Vera) sin conexión. | La petición `GET` de `eventos_pedido?id=eq.8` ya había pasado por `fetch` y se respondió desde la caché `manabi-v1`. |
+| 4 Un detalle no visitado | Manteniendo Sin conexión, pulsamos «Ver detalle» en EV-5, un evento que no habíamos abierto antes. | Mostró el título Detalle del evento con el mensaje: `No se pudo cargar el detalle. Revise su conexión e intente de nuevo.` | La petición `GET` para `id=eq.5` pasó por `fetch` hacia la red, falló al no haber conexión y no tenía copia previa en caché. |
+| 5 Escribir sin red | Manteniendo Sin conexión, pulsamos «Pasar a Finalizado» en el evento EV-5. | El estado no cambió y mostró: `Error: no hubo respuesta. El evento no cambió.` | La petición es `PATCH` (no es `GET`), por lo que `fetch` en `sw.js` no la intercepta ni usa caché; al no haber red, la escritura falla. |
