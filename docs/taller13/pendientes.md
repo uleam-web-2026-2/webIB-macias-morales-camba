@@ -1,0 +1,3 @@
+# Pendientes Taller 13
+
+* **Enrutador con `#` (Semanas 11 y 12):** El proyecto parte de la entrega de la Semana 10, por lo que aún no cuenta con el enrutador basado en hash (`#/eventos/id`). Por este motivo, en los casos 3 y 4 el detalle del evento se abrió mediante el botón «Ver detalle» en la vista principal, ejecutando igualmente las peticiones `GET` individuales a Supabase (`eventos_pedido?id=eq.<id>`) interceptadas por el service worker.

@@ -32,3 +32,25 @@ Descartamos la opción 2 (Leer antes de escribir) porque deja un pequeño "hueco
 
 **Qué pasa ahora en la pantalla de A:** 
 Cuando A intenta cambiar un evento que ya fue modificado en otra pantalla, Supabase devuelve cero filas afectadas (`length === 0`). En ese momento se activa `explicarVacio`, la cual vuelve a consultar el evento directamente en Supabase: si el estado actual es diferente, se determina que era una copia vieja, mostrando el aviso de desincronización y actualizando automáticamente la interfaz; por el contrario, si el estado sigue siendo el mismo, se interpreta que el cambio falló por falta de permiso, mostrando el aviso de la Fase 1. Esta validación dual es la razón por la cual siguen funcionando ambos avisos correctamente tal como lo pide el taller.
+
+## Semana 13 instalar y abrir sin señal
+
+### D1 Qué se guarda al instalar
+* **Lista `BASE`:** Contiene `["/", "/manifest.webmanifest", "/icono-192.png", "/icono-512.png"]`. Se guarda la raíz `/` para que el shell HTML de *Manabí Catering & Banquetes* abra sin señal, el manifiesto para conservar la configuración instalable y ambos íconos PNG para que el sistema los tenga disponibles offline.
+* **Por qué `/assets/` no está escrito en la lista:** Vite genera nombres con hash único en cada compilación (por ejemplo, `/assets/index-CThqfKBP.js`). Como cambian en cada `npm run build`, `guardarBase()` lee el HTML recién guardado y extrae dinámicamente todas las rutas que empiezan con `/assets/`.
+* **Qué no guardamos al instalar:** No guardamos las respuestas de la API de Supabase (`eventos_pedido`, `clientes`) ni las peticiones de escritura (`POST`, `PATCH`). Los datos cambian constantemente según los pedidos y estados de los eventos, y deben obtenerse frescos de la red cuando hay conexión.
+
+### D2 Primero la caché o primero la red
+
+| Petición | Estrategia | Por qué |
+| --- | --- | --- |
+| `/assets/...` | Primero caché (`primeroCache`) | Vite cambia el hash del nombre de archivo cada vez que cambia su contenido; si el nombre coincide en `manabi-v1`, el archivo es idéntico y nunca queda desactualizado. |
+| `/` (la página) | Primero red (`primeroRed`) | Garantiza que, habiendo internet, el usuario reciba el `index.html` más reciente con los enlaces a los nuevos `/assets/`, evitando que la aplicación quede congelada en una versión vieja. |
+| Lecturas de Supabase | Primero red (`primeroRed`) | Prioriza mostrar los eventos y clientes actualizados desde la base de datos; solo si falla la conexión entrega la última copia guardada en caché. |
+| Escrituras (`POST`, `PATCH`) | Solo red (el SW las ignora) | Un cambio de estado o un nuevo pedido de catering no se puede responder con una copia vieja; sin conexión debe fallar hasta implementar la cola de sincronización. |
+
+### D3 Lo que ve el usuario sin red
+* **Con una sola visita:** Ve la interfaz principal de *Manabí Catering & Banquetes* con la sesión iniciada, pero sin registros en la tabla y con el mensaje `No se pudieron cargar los eventos. Revise su conexión e intente de nuevo.`, porque en la visita inicial el service worker se instala pero aún no controla las peticiones `GET` de datos.
+* **Si intenta escribir sin red:** La operación falla y muestra `Error: no hubo respuesta. El evento no cambió.`. Está bien esta semana porque primero se escribe en la fuente (Supabase) y el manejo de operaciones pendientes sin conexión corresponde a la Semana 14.
+* **Al cerrar sesión, cortar la red y recargar:** La aplicación recarga mostrando el formulario de inicio de sesión (`Iniciar sesión`) sin los datos protegidos en pantalla, aunque en el almacenamiento caché del navegador (`manabi-v1`) siguen existiendo las respuestas previas de `eventos_pedido` hasta que se borren los datos del sitio.
+* **En una computadora compartida:** Si otra persona abre las herramientas de desarrollo (`Cache Storage`) o el navegador en esa misma máquina después de que el administrador cerró sesión, podría inspeccionar las respuestas JSON de clientes y eventos que quedaron guardadas en `manabi-v1`. En equipos compartidos se debe borrar los datos del sitio al salir.
