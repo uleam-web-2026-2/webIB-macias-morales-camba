@@ -5,8 +5,8 @@
 <header>
  <h1>Panel de gestión de banquetes y eventos</h1>
  <nav>
-   <a href="#">Catálogo</a>
-   <a href="#">Cotizaciones y Eventos</a>
+   <a href="#/catalogo">Catálogo</a>
+   <a href="#/eventos">Cotizaciones y Eventos</a>
  </nav>
 </header>
 
