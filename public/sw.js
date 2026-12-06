@@ -24,8 +24,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return; // escrituras: a la red
   const url = new URL(e.request.url);
+  if (url.pathname.includes("modulo-pago")) return;
   if (url.pathname.startsWith("/assets/")) {
-    e.respondWith(primeroCache(e.request));
   } else {
     e.respondWith(primeroRed(e.request));
   }
