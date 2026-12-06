@@ -4,8 +4,10 @@
   import MisCotizaciones from './views/MisCotizaciones.svelte'
   import Insumos from './views/Insumos.svelte'
   import Privacidad from './views/Privacidad.svelte'
+  import Pago from './Pago.svelte'
   import { ruta, vistaActual } from './ruta.svelte.js'
   import { recibirCupon } from './cupon'
+  
 
   const vista = $derived(vistaActual(ruta.hash))
   // Hito 3: si llegó por el enlace de la publicación, trae un cupón.
@@ -73,6 +75,7 @@
     <section id="detalle" aria-labelledby="titulo-detalle" hidden>
       <h2 id="titulo-detalle" tabindex="-1">Detalle del evento</h2>
       <div id="detalle-contenido" role="status"></div>
+      <Pago monto={100} pedido="evento-1" />
       <button type="button" id="cerrar-detalle">Cerrar detalle</button>
     </section>
     <Formulario />
