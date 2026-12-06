@@ -1,0 +1,3 @@
+Estamos haciendo una prueba de una página web de catering para un curso de la ULEAM. Probamos la página, no a usted: no hay respuestas incorrectas. Le pediremos hacer 3 tareas y llenar un cuestionario corto (unos 15 minutos). Anotaremos lo que haga y diga, sin su nombre ni su correo. Puede parar en cualquier momento sin explicar por qué. No se grabará su voz ni su imagen.
+
+☐ Acepto participar. Participante N.º ___ Fecha: ___
