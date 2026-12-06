@@ -7,8 +7,9 @@ function mostrarConSesion(correo: string): void {
   buscar<HTMLButtonElement>("#cerrar-sesion").hidden = false;
   buscar("#estado-sesion").textContent = "Sesión iniciada como " + correo + ".";
   document.body.classList.add("con-sesion");
+  document.dispatchEvent(new Event("sesion-cambio"));
 }
-document.dispatchEvent(new Event("sesion-cambio"));
+
 
 // Olvida el token y deja la pantalla como sin sesión.
 export function terminarSesion(mensaje: string): void {
@@ -18,8 +19,9 @@ export function terminarSesion(mensaje: string): void {
   buscar<HTMLButtonElement>("#cerrar-sesion").hidden = true;
   buscar("#estado-sesion").textContent = mensaje;
   document.body.classList.remove("con-sesion");
+  document.dispatchEvent(new Event("sesion-cambio"));
 }
-document.dispatchEvent(new Event("sesion-cambio"));
+
 
 // Pide el token a Supabase. Devuelve false si el correo o la contraseña no sirven.
 async function iniciarSesion(email: string, password: string): Promise<boolean> {

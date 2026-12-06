@@ -69,6 +69,24 @@
       <button type="button" id="cerrar-detalle">Cerrar detalle</button>
     </section>
 
+    <section id="clientes" aria-labelledby="titulo-clientes" hidden>
+  <h2 id="titulo-clientes">Clientes registrados</h2>
+  <div class="tabla-ancha">
+    <table>
+      <caption>Clientes que han hecho pedidos</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Teléfono</th>
+        </tr>
+      </thead>
+      <tbody id="lista-clientes"></tbody>
+    </table>
+  </div>
+  <p id="aviso-clientes" role="status"></p>
+</section>
+
     <Formulario />
   </div>
 </main>

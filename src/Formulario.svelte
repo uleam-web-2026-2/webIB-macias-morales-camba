@@ -1,4 +1,4 @@
-<section aria-labelledby="titulo-nuevo">
+<section id="seccion-nuevo" aria-labelledby="titulo-nuevo">
   <h2 id="titulo-nuevo">Nuevo Pedido de Catering</h2>
 
   <form id="form-nuevo" action="#" method="post" novalidate>

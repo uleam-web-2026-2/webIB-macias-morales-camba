@@ -6,7 +6,7 @@ import { errorFecha, errorInvitados, errorLugar } from "./validar";
 
 // Solo cosmético: decide qué campo se muestra. La seguridad real son las
 // políticas de Supabase. Cambie este correo por el del administrador.
-const ADMINS = ["correo-de-judith@gmail.com"];
+const ADMINS = ["admin.manabi@example.com"];
 
 function esAdmin(): boolean {
   const sesion = leerSesion();
@@ -52,17 +52,9 @@ async function cargarClientes(): Promise<void> {
 // Muestra "Ingrese su nombre" o "Elegir cliente" según quién entró.
 function aplicarRol(): void {
   const admin = esAdmin();
-function aplicarRol(): void {
-  const admin = esAdmin();
-  buscar<HTMLElement>("#campo-admin").hidden = !admin;
-  buscar<HTMLElement>("#campo-cliente").hidden = admin;
-  if (admin) {
-    cargarClientes();
-  }
-}
-  if (admin) {
-    cargarClientes();
-  }
+  buscar<HTMLElement>("#seccion-nuevo").hidden = admin;
+  buscar<HTMLElement>("#campo-admin").hidden = true;
+  buscar<HTMLElement>("#campo-cliente").hidden = false;
 }
 
 // Busca la ficha del cliente por su correo; si no existe, la crea.

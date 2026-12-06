@@ -1,3 +1,4 @@
+import { iniciarClientes } from './clientes'
 import './app.css'
 import { mount } from 'svelte'
 import App from './App.svelte'
@@ -14,7 +15,7 @@ cargarEventos()
 iniciarDetalle()
 iniciarFormulario()
 iniciarPanelSesion()
-
+iniciarClientes()
 // La parte progresiva: si el navegador no tiene service worker, la
 // aplicación funciona igual, solo que sin red no abre. Solo en build:
 // con npm run dev guardaría copias de un código que cambia a cada rato.
