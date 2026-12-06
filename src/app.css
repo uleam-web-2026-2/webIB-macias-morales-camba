@@ -106,3 +106,68 @@ tr:nth-child(even) td { background: #fff8fb; }
 [aria-invalid="true"] {
   border: 2px solid #b3261e;
 }
+
+/* Sin sesión solo se ve la bienvenida */
+body:not(.con-sesion) .solo-con-sesion { display: none; }
+body.con-sesion #bienvenida { display: none; }
+
+.tarjeta {
+  max-width: 28rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(122, 46, 87, .12);
+}
+.cambio { margin-top: 1.2rem; }
+
+td button {
+  margin-top: .3rem;
+  padding: .3rem .7rem;
+  font-size: .8rem;
+}
+
+.enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--acento);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.enlace:hover { background: var(--lila); }
+
+body:not(.con-sesion) .solo-con-sesion { display: none; }
+body.con-sesion #bienvenida { display: none; }
+
+.tarjeta {
+  max-width: 28rem;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(122, 46, 87, .12);
+}
+.cambio { margin-top: 1.2rem; }
+
+.enlace {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: var(--acento);
+  text-decoration: underline;
+  font-weight: 600;
+}
+.enlace:hover { background: var(--lila); }
+
+td button {
+  margin-top: .3rem;
+  padding: .3rem .7rem;
+  font-size: .8rem;
+}
+nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+.salir { margin: 0 0 0 auto; padding: .35rem .9rem; font-size: .85rem; background: var(--lila); border-color: var(--lila); }

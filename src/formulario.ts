@@ -1,32 +1,42 @@
 import { buscar } from "./dom";
 import { cargarEventos } from "./listado";
-import { crear, ErrorSupabase, pedir } from "./supabase";
+import { crear, ErrorSupabase, leerSesion, pedir } from "./supabase";
 import type { Cliente, EventoPedido, TipoEvento } from "./tipos";
 import { errorFecha, errorInvitados, errorLugar } from "./validar";
 
+// Solo cosmético: decide qué campo se muestra. La seguridad real son las
+// políticas de Supabase. Cambie este correo por el del administrador.
+const ADMINS = ["correo-de-judith@gmail.com"];
+
+function esAdmin(): boolean {
+  const sesion = leerSesion();
+  return sesion !== null && ADMINS.includes(sesion.correo.toLowerCase());
+}
+
+const CLAVE_BORRADOR = "manabi.borrador";
+const CAMPOS = [
+  "nombre_cliente", "cliente", "tipo_evento",
+  "fecha_evento", "invitados", "lugar",
+];
+
 // Revisa un campo y escribe el aviso junto a él.
-// Devuelve true si el campo está bien.
 function revisar(
   id: string, avisoDelNavegador: string, avisoDelNegocio: string,
 ): boolean {
   const campo = buscar<HTMLInputElement>("#" + id);
   const aviso = buscar("#" + id + "-error");
-  let texto = "";
-  if (!campo.checkValidity()) {
-    texto = avisoDelNavegador;
-  } else {
-    texto = avisoDelNegocio;
-  }
+  const texto = !campo.checkValidity() ? avisoDelNavegador : avisoDelNegocio;
   aviso.textContent = texto;
   campo.setAttribute("aria-invalid", String(texto !== ""));
   return texto === "";
 }
 
-// Llena la lista de clientes con los que hay en Supabase.
+// Llena la lista de clientes (solo la usa el administrador).
 async function cargarClientes(): Promise<void> {
   const lista = buscar<HTMLSelectElement>("#cliente");
   try {
     const clientes = await pedir<Cliente[]>("clientes?select=*&order=nombre.asc");
+    lista.length = 1;
     for (const c of clientes) {
       const opcion = document.createElement("option");
       opcion.value = String(c.id);
@@ -39,21 +49,39 @@ async function cargarClientes(): Promise<void> {
   }
 }
 
-export function iniciarFormulario(): void {
-  const form = buscar<HTMLFormElement>("#form-nuevo");
-  const mensaje = buscar("#mensaje");
-  cargarClientes().then(() => recuperarBorrador(form));
-  form.addEventListener("input", () => guardarBorrador(form));
+// Muestra "Ingrese su nombre" o "Elegir cliente" según quién entró.
+function aplicarRol(): void {
+  const admin = esAdmin();
+function aplicarRol(): void {
+  const admin = esAdmin();
+  buscar<HTMLElement>("#campo-admin").hidden = !admin;
+  buscar<HTMLElement>("#campo-cliente").hidden = admin;
+  if (admin) {
+    cargarClientes();
+  }
+}
+  if (admin) {
+    cargarClientes();
+  }
+}
 
-  const CLAVE_BORRADOR = "manabi.borrador";
-const CAMPOS = ["cliente", "tipo_evento", "fecha_evento", "invitados", "lugar"];
+// Busca la ficha del cliente por su correo; si no existe, la crea.
+async function obtenerClienteId(nombre: string, correo: string): Promise<number> {
+  const ruta = "clientes?correo=eq." + encodeURIComponent(correo) + "&select=*";
+  let filas = await pedir<Cliente[]>(ruta);
+  if (filas.length === 0) {
+    await crear<Cliente>("clientes", { nombre, correo, telefono: "" });
+    filas = await pedir<Cliente[]>(ruta);
+  }
+  return filas[0].id;
+}
 
 // Guarda lo que hay escrito. Solo vive en esta pestaña (sessionStorage).
 function guardarBorrador(form: HTMLFormElement): void {
   const datos = new FormData(form);
   const borrador: Record<string, string> = {};
   for (const campo of CAMPOS) {
-    borrador[campo] = String(datos.get(campo));
+    borrador[campo] = String(datos.get(campo) ?? "");
   }
   sessionStorage.setItem(CLAVE_BORRADOR, JSON.stringify(borrador));
 }
@@ -73,7 +101,6 @@ function recuperarBorrador(form: HTMLFormElement): void {
           elemento instanceof HTMLSelectElement)
       ) {
         elemento.value = valor;
-        // Si la opción guardada ya no existe, el select vuelve a la primera.
         if (elemento instanceof HTMLSelectElement && elemento.value !== valor) {
           elemento.selectedIndex = 0;
         }
@@ -85,22 +112,40 @@ function recuperarBorrador(form: HTMLFormElement): void {
   }
 }
 
+export function iniciarFormulario(): void {
+  const form = buscar<HTMLFormElement>("#form-nuevo");
+  const mensaje = buscar("#mensaje");
+
+  aplicarRol();
+  recuperarBorrador(form);
+  form.addEventListener("input", () => guardarBorrador(form));
+  // sesion.ts avisa cuando alguien entra o sale.
+  document.addEventListener("sesion-cambio", aplicarRol);
+
   form.addEventListener("submit", async (evento) => {
-    // 1 · Detener el envío: la página no se recarga y lo escrito se conserva.
     evento.preventDefault();
 
-    // 2 · Leer y convertir: del formulario todo llega como texto.
     const datos = new FormData(form);
-    const clienteId = Number(datos.get("cliente"));
+    const admin = esAdmin();
+    const nombre = String(datos.get("nombre_cliente") ?? "").trim();
     const tipoEvento = String(datos.get("tipo_evento")) as TipoEvento;
     const fechaEvento = String(datos.get("fecha_evento"));
     const invitados = Number(datos.get("invitados"));
     const lugar = String(datos.get("lugar")).trim();
 
-    // 3 · Validar campo por campo y avisar junto a cada uno.
     let valido = true;
-    if (!revisar("cliente",
-      "Error: elija un cliente de la lista.", "")) valido = false;
+    if (admin) {
+      if (!revisar("cliente",
+        "Error: elija un cliente de la lista.", "")) valido = false;
+    } else if (nombre === "") {
+      buscar("#nombre-cliente-error").textContent =
+        "Error: escriba su nombre. Es obligatorio.";
+      buscar("#nombre-cliente").setAttribute("aria-invalid", "true");
+      valido = false;
+    } else {
+      buscar("#nombre-cliente-error").textContent = "";
+      buscar("#nombre-cliente").setAttribute("aria-invalid", "false");
+    }
     if (!revisar("fecha-evento",
       "Error: elija la fecha del evento. Es obligatoria.",
       errorFecha(fechaEvento))) valido = false;
@@ -117,8 +162,19 @@ function recuperarBorrador(form: HTMLFormElement): void {
       return;
     }
 
-    // 4 · Enviar a Supabase. Si la base lo rechaza, lo escrito se conserva.
     try {
+      let clienteId: number;
+      if (admin) {
+        clienteId = Number(datos.get("cliente"));
+      } else {
+        const sesion = leerSesion();
+        if (sesion === null) {
+          mensaje.textContent =
+            "No se registró: debe iniciar sesión para crear un evento.";
+          return;
+        }
+        clienteId = await obtenerClienteId(nombre, sesion.correo);
+      }
       await crear<EventoPedido>("eventos_pedido", {
         cliente_id: clienteId,
         fecha_evento: fechaEvento,
@@ -138,9 +194,8 @@ function recuperarBorrador(form: HTMLFormElement): void {
       return;
     }
 
-    // 5 · Se creó: se limpia el formulario y se vuelve a pedir el listado.
     form.reset();
-      sessionStorage.removeItem(CLAVE_BORRADOR);
+    sessionStorage.removeItem(CLAVE_BORRADOR);
     await cargarEventos();
     mensaje.textContent = "Evento registrado. Ya está en el listado.";
   });

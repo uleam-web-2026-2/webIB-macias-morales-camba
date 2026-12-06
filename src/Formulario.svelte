@@ -2,12 +2,20 @@
   <h2 id="titulo-nuevo">Nuevo Pedido de Catering</h2>
 
   <form id="form-nuevo" action="#" method="post" novalidate>
-    <label for="cliente">Cliente</label>
-    <select id="cliente" name="cliente" required
-      aria-describedby="cliente-error">
-      <option value="">Elija un cliente…</option>
-    </select>
-    <p id="cliente-error" class="mensaje-error"></p>
+    <div id="campo-cliente">
+      <label for="nombre-cliente">Ingrese su nombre</label>
+      <input type="text" id="nombre-cliente" name="nombre_cliente"
+        autocomplete="name" aria-describedby="nombre-cliente-error">
+      <p id="nombre-cliente-error" class="mensaje-error"></p>
+    </div>
+
+    <div id="campo-admin" hidden>
+      <label for="cliente">Elegir cliente</label>
+      <select id="cliente" name="cliente" aria-describedby="cliente-error">
+        <option value="">Elija un cliente…</option>
+      </select>
+      <p id="cliente-error" class="mensaje-error"></p>
+    </div>
 
     <label for="tipo-evento">Tipo de evento</label>
     <select id="tipo-evento" name="tipo_evento" required>

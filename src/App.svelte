@@ -1,57 +1,74 @@
-<!-- CAMBIO -->
 <script lang="ts">
   import Formulario from './Formulario.svelte';
 </script>
+
 <header>
-<h1>🍽️ Manabí Catering & Banquetes</h1>
- <nav>
-   <a href="#/catalogo">Catálogo</a>
-   <a href="#/eventos">Cotizaciones y Eventos</a>
- </nav>
+  <h1>🍽️ Manabí Catering & Banquetes</h1>
+  <nav class="solo-con-sesion">
+    <a href="#/catalogo">Catálogo</a>
+    <a href="#/eventos">Cotizaciones y Eventos</a>
+    <button type="button" id="cerrar-sesion" class="salir" hidden>Cerrar sesión</button>
+  </nav>
 </header>
 
 <main>
-<section aria-labelledby="titulo-sesion">
-    <h2 id="titulo-sesion">Sesión</h2>
+  <section id="bienvenida" aria-labelledby="titulo-sesion" class="tarjeta">
+    <h2 id="titulo-sesion">Bienvenida</h2>
+    <p>Organiza tu boda, quince años o evento corporativo en Manabí.</p>
     <p id="estado-sesion" role="status">Sin sesión iniciada.</p>
+
     <form id="form-sesion" novalidate>
       <label for="correo-sesion">Correo</label>
-      <input type="email" id="correo-sesion" name="correo" required>
+      <input type="email" id="correo-sesion" name="correo" autocomplete="email" required>
       <label for="clave-sesion">Contraseña</label>
-      <input type="password" id="clave-sesion" name="clave" required>
+      <input type="password" id="clave-sesion" name="clave" autocomplete="current-password" required>
       <button type="submit">Iniciar sesión</button>
     </form>
-    <button type="button" id="cerrar-sesion" hidden>Cerrar sesión</button>
-  </section>
- <h2>Listado de eventos activos</h2>
- <label for="filtro-estado">Filtrar por estado</label>
- <select id="filtro-estado"></select>
 
- <!-- CAMBIO -->
- <div class="tabla-ancha">
- <table>
-   <caption>Seguimiento de estados de eventos y catering en Manabí</caption>
-   <thead>
-     <tr>
-       <th scope="col">ID Evento</th>
-       <th scope="col">Cliente</th>
-       <th scope="col">Tipo de Evento</th>
-       <th scope="col">Invitados</th>
-       <th scope="col">Estado</th>
-       <!-- CAMBIO -->
-       <th scope="col">Cambiar estado</th>
-     </tr>
-   </thead>
-   <!-- CAMBIO -->
-     <tbody id="lista"></tbody>
- </table>
- </div>
- <!-- CAMBIO -->
- <p id="aviso-listado" role="status"></p>
-   <section id="detalle" aria-labelledby="titulo-detalle" hidden>
-    <h2 id="titulo-detalle" tabindex="-1">Detalle del evento</h2>
-    <div id="detalle-contenido" role="status"></div>
-    <button type="button" id="cerrar-detalle">Cerrar detalle</button>
+    <form id="form-registro" novalidate hidden>
+      <h3>Crear cuenta</h3>
+      <label for="correo-registro">Correo</label>
+      <input type="email" id="correo-registro" name="correo" autocomplete="email" required>
+      <label for="clave-registro">Contraseña (mínimo 6 caracteres)</label>
+      <input type="password" id="clave-registro" name="clave" autocomplete="new-password" minlength="6" required>
+      <button type="submit">Crear cuenta</button>
+    </form>
+
+    <p class="cambio">
+      <span id="texto-cambio">¿No tienes cuenta?</span>
+      <button type="button" id="alternar" class="enlace">Regístrate aquí</button>
+    </p>
   </section>
- <Formulario />
+
+  <div class="solo-con-sesion">
+    <h2>Listado de eventos activos</h2>
+    <label for="filtro-estado">Filtrar por estado</label>
+    <select id="filtro-estado"></select>
+
+    <div class="tabla-ancha">
+      <table>
+        <caption>Seguimiento de estados de eventos y catering en Manabí</caption>
+        <thead>
+          <tr>
+            <th scope="col">ID Evento</th>
+            <th scope="col">Cliente</th>
+            <th scope="col">Tipo de Evento</th>
+            <th scope="col">Invitados</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Cambiar estado</th>
+          </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+    <p id="aviso-listado" role="status"></p>
+
+    <section id="detalle" aria-labelledby="titulo-detalle" hidden>
+      <h2 id="titulo-detalle" tabindex="-1">Detalle del evento</h2>
+      <div id="detalle-contenido" role="status"></div>
+      <button type="button" id="cerrar-detalle">Cerrar detalle</button>
+    </section>
+
+    <Formulario />
+  </div>
 </main>
