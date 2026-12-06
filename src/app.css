@@ -1,17 +1,90 @@
+:root {
+  --crema: #fff8f3;
+  --rosa: #f8c8dc;
+  --rosa-fuerte: #f3a9c8;
+  --menta: #d4f0e4;
+  --durazno: #ffe1cc;
+  --lila: #e6dcf7;
+  --texto: #3b2030;
+  --acento: #7a2e57;
+  --borde: #e8cfdc;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--crema);
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  color: var(--acento);
+  font-family: Georgia, "Times New Roman", serif;
+}
+h1 {
+  background: linear-gradient(135deg, var(--rosa), var(--durazno));
+  padding: 1rem 1.25rem;
+  border-radius: 16px;
+  margin-top: 0;
+}
+
+a { color: var(--acento); font-weight: 600; }
+a:hover { background: var(--lila); }
+
+/* Formularios */
 label {
   display: block;
   margin-top: 1rem;
+  font-weight: 600;
 }
 input, select, textarea {
   display: block;
   width: 100%;
   padding: .5rem;
+  border: 2px solid var(--borde);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--texto);
+  box-sizing: border-box;
+  font: inherit;
 }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 3px solid var(--acento);
+  outline-offset: 2px;
+}
+
 button {
   margin-top: 1.2rem;
   padding: .6rem 1.2rem;
+  background: var(--rosa);
+  color: var(--texto);
+  border: 2px solid var(--rosa-fuerte);
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
 }
+button:hover { background: var(--rosa-fuerte); }
+button:disabled { opacity: .6; cursor: not-allowed; }
 
+/* Tabla */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+}
+caption { padding: .75rem; font-style: italic; }
+th { background: var(--lila); color: var(--texto); padding: .75rem; }
+td { padding: .6rem .75rem; border-top: 1px solid var(--borde); }
+tr:nth-child(even) td { background: #fff8fb; }
+
+/* Estados (siempre van con texto al lado) */
 .punto {
   display: inline-block;
   width: .8rem;
@@ -30,7 +103,6 @@ button {
   margin: .3rem 0 0;
   font-size: .9rem;
 }
-
 [aria-invalid="true"] {
   border: 2px solid #b3261e;
 }

@@ -3,7 +3,7 @@
   import Formulario from './Formulario.svelte';
 </script>
 <header>
- <h1>Panel de gestión de banquetes y eventos</h1>
+<h1>🍽️ Manabí Catering & Banquetes</h1>
  <nav>
    <a href="#/catalogo">Catálogo</a>
    <a href="#/eventos">Cotizaciones y Eventos</a>
