@@ -83,3 +83,7 @@ Cuando A intenta cambiar un evento que ya fue modificado en otra pantalla, Supab
 **Qué elegimos:** No incluimos asistente con IA en esta entrega.
 **Qué descartamos:** Descartamos incorporar un chat o asistente basado en IA dentro del producto web en esta etapa.
 **Por qué:** Porque no aporta valor crítico al flujo operativo principal del negocio en este hito y añadiría complejidad, latencia y dependencia de servicios externos innecesarios.
+
+**Evidencias de prueba:**
+- Operación sin conexión (petición rechazada sin alterar datos locales): ![Sin señal](hito3/capturas/sin_senal_error.png)
+- Reconexión y validación de fuente en Supabase (la fuente gana): ![Con señal](hito3/capturas/con_senal_fuente_gana.png)
