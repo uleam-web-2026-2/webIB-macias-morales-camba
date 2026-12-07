@@ -1,9 +1,6 @@
-<section aria-labelledby="titulo-insumos">
-  <h2 id="titulo-insumos">Control de insumos</h2>
-  <p role="status">Cargando los insumos…</p>
-</section>
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { URL_BASE, CLAVE_PUBLICA } from '../supabase'
 
   type PlatoInsumo = {
     id: number
@@ -16,20 +13,17 @@
   let mensajeError = $state('')
   let items = $state<PlatoInsumo[]>([])
 
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? ''
-  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
-
   async function cargarInsumos() {
     estadoCarga = 'cargando'
     mensajeError = ''
 
     try {
       const respuesta = await fetch(
-        `${SUPABASE_URL}/rest/v1/platos_menu?select=id,nombre,categoria,stock_insumos&order=id.asc`,
+        `${URL_BASE}/rest/v1/platos_menu?select=id,nombre,categoria,stock_insumos&order=id.asc`,
         {
           headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ` + SUPABASE_ANON_KEY
+            apikey: CLAVE_PUBLICA,
+            Authorization: `Bearer ${CLAVE_PUBLICA}`
           }
         }
       )
@@ -38,14 +32,8 @@
         throw new Error(`No se pudo cargar el control de insumos (código ${respuesta.status}).`)
       }
 
-      const datos: PlatoInsumo[] = await respuesta.json()
-      items = datos
-
-      if (items.length === 0) {
-        estadoCarga = 'vacio'
-      } else {
-        estadoCarga = 'exito'
-      }
+      items = await respuesta.json()
+      estadoCarga = items.length === 0 ? 'vacio' : 'exito'
     } catch (err) {
       estadoCarga = 'error'
       mensajeError = err instanceof Error ? err.message : 'Error inesperado al cargar insumos.'

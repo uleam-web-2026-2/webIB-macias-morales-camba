@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { pedir } from '../supabase'
 
   type EventoPedido = {
     id: number
@@ -16,37 +17,15 @@
   let mensajeError = $state('')
   let cotizaciones = $state<EventoPedido[]>([])
 
-  // Ajusta si tu proyecto lee la URL y anon key desde variables de entorno VITE_
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? ''
-  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
-
   async function cargarCotizaciones() {
     estadoCarga = 'cargando'
     mensajeError = ''
 
     try {
-      const respuesta = await fetch(
-        `${SUPABASE_URL}/rest/v1/eventos_pedido?select=*&order=creado_en.desc`,
-        {
-          headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        }
+      cotizaciones = await pedir<EventoPedido[]>(
+        'eventos_pedido?select=*&order=creado_en.desc'
       )
-
-      if (!respuesta.ok) {
-        throw new Error(`No se pudieron cargar las cotizaciones (código ${respuesta.status}).`)
-      }
-
-      const datos: EventoPedido[] = await respuesta.json()
-      cotizaciones = datos
-
-      if (cotizaciones.length === 0) {
-        estadoCarga = 'vacio'
-      } else {
-        estadoCarga = 'exito'
-      }
+      estadoCarga = cotizaciones.length === 0 ? 'vacio' : 'exito'
     } catch (err) {
       estadoCarga = 'error'
       mensajeError = err instanceof Error ? err.message : 'Error inesperado al cargar cotizaciones.'
