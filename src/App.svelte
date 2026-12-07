@@ -4,6 +4,7 @@
   import MisCotizaciones from './views/MisCotizaciones.svelte'
   import Insumos from './views/Insumos.svelte'
   import Privacidad from './views/Privacidad.svelte'
+  import Registro from './views/Registro.svelte'
   import Pago from './Pago.svelte'
   import { ruta, vistaActual } from './ruta.svelte.js'
   import { recibirCupon } from './cupon'
@@ -27,6 +28,7 @@
     <a href="#/mis-cotizaciones" class="solo-con-sesion">Mis cotizaciones</a>
     <a href="#/insumos" class="solo-con-sesion">Insumos</a>
     <a href="#/privacidad">Privacidad</a>
+    <a href="#/registro">Crear cuenta</a>
     <button type="button" id="cerrar-sesion" class="salir" hidden>Cerrar sesión</button>
   </nav>
 </header>
@@ -120,6 +122,8 @@
     <Insumos />
   {:else if vista === 'privacidad'}
     <Privacidad />
+  {:else if vista === 'registro'}
+    <Registro />
   {:else if vista !== 'eventos'}
     <p role="status">Esa página no existe. <a href="#/eventos">Volver al listado</a></p>
   {/if}
