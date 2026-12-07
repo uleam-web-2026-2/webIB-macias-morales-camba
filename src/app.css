@@ -171,3 +171,35 @@ td button {
 }
 nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .salir { margin: 0 0 0 auto; padding: .35rem .9rem; font-size: .85rem; background: var(--lila); border-color: var(--lila); }
+.filtros-catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.filtros-catalogo > div { flex: 1 1 12rem; }
+.tarjetas {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+}
+.tarjeta-plato {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: 0 4px 12px rgba(122, 46, 87, .1);
+}
+.tarjeta-plato h3 { margin: 0 0 .4rem; }
+.tarjeta-plato p { margin: .25rem 0; }
+.etiqueta {
+  display: inline-block;
+  background: var(--menta);
+  color: var(--texto);
+  padding: .1rem .6rem;
+  border-radius: 999px;
+  font-size: .85rem;
+}
