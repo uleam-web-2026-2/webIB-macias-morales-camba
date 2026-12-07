@@ -1,9 +1,6 @@
-<section aria-labelledby="titulo-catalogo">
-  <h2 id="titulo-catalogo">Catálogo de menús</h2>
-  <p role="status">Cargando el catálogo…</p>
-</section>
 <script lang="ts">
   import { onMount } from 'svelte'
+  import { URL_BASE, CLAVE_PUBLICA } from '../supabase'
 
   type PlatoMenu = {
     id: number
@@ -18,9 +15,6 @@
   let platos = $state<PlatoMenu[]>([])
   let filtroCategoria = $state<string>('todos')
 
-  const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? ''
-  const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY ?? ''
-
   const platosFiltrados = $derived(
     filtroCategoria === 'todos'
       ? platos
@@ -33,11 +27,11 @@
 
     try {
       const respuesta = await fetch(
-        `${SUPABASE_URL}/rest/v1/platos_menu?select=*&order=id.asc`,
+        `${URL_BASE}/rest/v1/platos_menu?select=*&order=id.asc`,
         {
           headers: {
-            apikey: SUPABASE_ANON_KEY,
-            Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+            apikey: CLAVE_PUBLICA,
+            Authorization: `Bearer ${CLAVE_PUBLICA}`
           }
         }
       )
@@ -48,12 +42,7 @@
 
       const datos: PlatoMenu[] = await respuesta.json()
       platos = datos
-
-      if (platos.length === 0) {
-        estadoCarga = 'vacio'
-      } else {
-        estadoCarga = 'exito'
-      }
+      estadoCarga = platos.length === 0 ? 'vacio' : 'exito'
     } catch (err) {
       estadoCarga = 'error'
       mensajeError = err instanceof Error ? err.message : 'Error inesperado al cargar el menú.'
@@ -100,3 +89,4 @@
     {/if}
   {/if}
 </section>
+          

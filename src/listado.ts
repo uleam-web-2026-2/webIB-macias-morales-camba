@@ -188,3 +188,4 @@ async function cambiarEstado(id: number, nuevo: EstadoEvento): Promise<void> {
   aviso.textContent = "El evento " + id + " pasó a «" + nombreEstado(nuevo) + "».";
   document.querySelector<HTMLButtonElement>("#fila-" + id + " button")?.focus();
 }
+document.addEventListener("sesion-cambio", () => { cargarEventos(); });
