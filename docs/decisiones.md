@@ -54,3 +54,32 @@ Cuando A intenta cambiar un evento que ya fue modificado en otra pantalla, Supab
 * **Si intenta escribir sin red:** La operación falla y muestra `Error: no hubo respuesta. El evento no cambió.`. Está bien esta semana porque primero se escribe en la fuente (Supabase) y el manejo de operaciones pendientes sin conexión corresponde a la Semana 14.
 * **Al cerrar sesión, cortar la red y recargar:** La aplicación recarga mostrando el formulario de inicio de sesión (`Iniciar sesión`) sin los datos protegidos en pantalla, aunque en el almacenamiento caché del navegador (`manabi-v1`) siguen existiendo las respuestas previas de `eventos_pedido` hasta que se borren los datos del sitio.
 * **En una computadora compartida:** Si otra persona abre las herramientas de desarrollo (`Cache Storage`) o el navegador en esa misma máquina después de que el administrador cerró sesión, podría inspeccionar las respuestas JSON de clientes y eventos que quedaron guardadas en `manabi-v1`. En equipos compartidos se debe borrar los datos del sitio al salir.
+
+## Hito 3
+
+### 1. Operación sin señal
+**Qué elegimos:** Cambiar el estado de un evento (el administrador la hace en el lugar del evento, donde a veces no hay cobertura). Si al volver la señal el evento ya cambió en Supabase, la fuente gana: se descarta el cambio pendiente y se avisa.
+**Qué descartamos:** Descartamos la regla «el último gana» porque, si otro usuario o proceso ya actualizó el evento en Supabase mientras no había cobertura, sobrescribirlo al reconectar borraría un cambio válido y dejaría inconsistente el estado real del evento.
+**Por qué:** Porque Supabase es la fuente única de verdad; descartar el cambio pendiente cuando ya hubo actualización remota y avisar al administrador evita sobrescrituras silenciosas y mantiene la integridad de los datos.
+
+### 2. Por qué el pago no funciona sin señal
+**Por qué:** Porque un pago requiere validación y confirmación en línea de la pasarela; no se puede aprobar ni dejar como «pendiente» sin conexión, ya que se correría el riesgo de registrar un pago falso, duplicar cobros o confirmar un evento sin respaldo real.
+
+### 3. Framework del módulo de pago
+**Qué elegimos:** Un módulo independiente y ligero en TypeScript (`src/moduloPago.ts`) conectado por variable de entorno (`VITE_MODULO_PAGO_URL`), sin incorporar un framework pesado dentro de la aplicación principal.
+**Qué descartamos:** Descartamos integrar un framework o SDK pesado adicional para el pago, porque aumentaría el tamaño del paquete, añadiría dependencias innecesarias y dificultaría aislar errores de red.
+**Por qué:** Porque una integración modular y ligera facilita el mantenimiento, acelera la carga en conexiones móviles lentas y permite probar el flujo de pago de forma controlada.
+
+### 4. Escrituras que deben ir juntas
+**Qué elegimos:** Agrupar como una unidad lógica las operaciones relacionadas (como el registro del evento/cotización y sus datos o estados asociados) para garantizar que no queden registros incompletos si una escritura falla.
+**Qué descartamos:** Descartamos realizar escrituras sueltas independientes sin validar el conjunto, porque dejar un pedido guardado sin su estado o relación correspondiente rompe la coherencia del sistema.
+**Por qué:** Porque en la gestión de catering y banquetes la información solo es útil si todas las partes del registro quedan consistentes entre sí.
+
+### 5. Qué cambiamos por las pruebas con usuarios
+**Qué cambiamos:** Corregimos el nombre de la columna `categoría` en `Insumos.svelte`, configuramos correctamente las variables de entorno (`VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`) para eliminar los errores `404` y `401` en producción, y ajustamos los mensajes de error cuando no hay respuesta de red al intentar modificar un evento.
+**Por qué:** Porque durante las pruebas reales se detectó que ciertas vistas fallaban al cargar datos en despliegue y que el usuario necesitaba avisos claros cuando una operación de escritura no se completaba por falta de señal.
+
+### 6. La IA en el producto
+**Qué elegimos:** No incluimos asistente con IA en esta entrega.
+**Qué descartamos:** Descartamos incorporar un chat o asistente basado en IA dentro del producto web en esta etapa.
+**Por qué:** Porque no aporta valor crítico al flujo operativo principal del negocio en este hito y añadiría complejidad, latencia y dependencia de servicios externos innecesarios.
